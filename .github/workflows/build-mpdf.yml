@@ -1,0 +1,31 @@
+name: Build mPDF Dependencies
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, gd
+          tools: composer
+
+      - name: Install mPDF
+        run: composer install --no-dev --prefer-dist --optimize-autoloader
+
+      - name: Package vendor
+        run: zip -r vendor.zip vendor
+
+      - name: Upload vendor package
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpdf-vendor
+          path: vendor.zip
